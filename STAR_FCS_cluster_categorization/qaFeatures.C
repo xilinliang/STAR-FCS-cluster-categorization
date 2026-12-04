@@ -254,12 +254,18 @@ void qaFeatures(const char* infile = "feat_pico.root",
    if (in->GetBranch("det")) in->SetBranchAddress("det", &det);
    if (in->GetBranch("catStar")) in->SetBranchAddress("catStar", &catStar);
    if (in->GetBranch("eta")) in->SetBranchAddress("eta", &eta);
-   // starX/Y/Z let the eta page check eta against the POSITION it should
-   // correspond to - the one test that tells a filled four-momentum from an
-   // empty one. Written by both feature makers; guarded for an older file.
-   if (in->GetBranch("starX")) in->SetBranchAddress("starX", &starX);
-   if (in->GetBranch("starY")) in->SetBranchAddress("starY", &starY);
-   if (in->GetBranch("starZ")) in->SetBranchAddress("starZ", &starZ);
+   // The STAR position lets the eta page check eta against the position it
+   // should correspond to - the one test that tells a filled four-momentum
+   // from an empty one. BOTH SPELLINGS are accepted: the feature makers write
+   // "starx"/"stary"/"starz", and looking only for the camel-case form is why
+   // the first version of this page silently reported "no position branches"
+   // on a file that had them all along.
+   const char* bnX = in->GetBranch("starx") ? "starx" : in->GetBranch("starX") ? "starX" : 0;
+   const char* bnY = in->GetBranch("stary") ? "stary" : in->GetBranch("starY") ? "starY" : 0;
+   const char* bnZ = in->GetBranch("starz") ? "starz" : in->GetBranch("starZ") ? "starZ" : 0;
+   if (bnX) in->SetBranchAddress(bnX, &starX);
+   if (bnY) in->SetBranchAddress(bnY, &starY);
+   if (bnZ) in->SetBranchAddress(bnZ, &starZ);
    if (in->GetBranch("truthNPhoton")) in->SetBranchAddress("truthNPhoton", &truthNPhoton);
    if (in->GetBranch("truthPurity")) in->SetBranchAddress("truthPurity", &truthPurity);
    if (in->GetBranch("mcLabel")) in->SetBranchAddress("mcLabel", &mcLabel);
@@ -442,7 +448,7 @@ void qaFeatures(const char* infile = "feat_pico.root",
    Long64_t etaTal[4] = {0, 0, 0, 0};
    double etaMin = 1e30, etaMax = -1e30, dMax = 0, dSum = 0;
    Long64_t nD = 0;
-   const bool haveStar = (in->GetBranch("starX") && in->GetBranch("starY") && in->GetBranch("starZ"));
+   const bool haveStar = (bnX && bnY && bnZ);
    const bool haveEta = (in->GetBranch("eta") != 0);
 
    // ---------------------------------------------------------- event loop
